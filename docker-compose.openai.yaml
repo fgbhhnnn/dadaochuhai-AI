@@ -1,0 +1,28 @@
+services:
+  open-webui:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    image: ghcr.io/open-webui/open-webui:${WEBUI_DOCKER_TAG-main}
+    container_name: open-webui
+    ports:
+      - ${OPEN_WEBUI_PORT-3000}:8080
+    volumes:
+      - open-webui:/app/backend/data
+    environment:
+      # Pure OpenAI/OpenAI-compatible deployment (no local Ollama service)
+      - 'ENABLE_OLLAMA_API=false'
+      - 'ENABLE_OPENAI_API=true'
+      - 'OLLAMA_BASE_URL='
+      - 'OLLAMA_API_BASE_URL='
+      - 'RAG_OLLAMA_BASE_URL='
+      - 'OPENAI_API_BASE_URL=${OPENAI_API_BASE_URL-}'
+      - 'OPENAI_API_KEY=${OPENAI_API_KEY-}'
+      # Strongly recommended to set on server for stable secret encryption/decryption
+      - 'WEBUI_SECRET_KEY=${WEBUI_SECRET_KEY-}'
+    extra_hosts:
+      - host.docker.internal:host-gateway
+    restart: unless-stopped
+
+volumes:
+  open-webui: {}
